@@ -350,7 +350,7 @@ function qcmResults(){
   const wrongs=z.qs.filter((q,i)=>{const a=z.ans[i];return a===null||a===-1||!q.o[a].ok});
   return `<div class="grid2" style="align-items:start"><div><p class="small muted" style="margin:0"><b>${z.title}</b> · barème ${penTxt(z.pen)}</p><div class="score">${fmt(Math.round(r.ratio*200)/10)}<span style="font-size:.4em"> / 20</span></div>
 <p>${fmt(r.raw)} point${Math.abs(r.raw)>1?'s':''} sur ${z.qs.length} : <b class="ok">${r.good} justes</b>, <b class="ko">${r.bad} fausses</b> (−${fmt(r.bad*z.pen)}), ${r.pass} sans réponse.</p>
-<div class="row">${wrongs.length?`<button class="b" data-act="qredo">Refaire mes ${wrongs.length} erreur${wrongs.length>1?'s':''}</button>`:''}<button class="b g" data-act="qquit">Nouvelle série</button></div></div>
+<div class="row">${wrongs.length?`<button class="b" data-act="qredo">Refaire mes ${wrongs.length} erreur${wrongs.length>1?'s':''}</button>`:''}${wrongs.length?`<button class="b g" data-act="tgodiag">${SAMPLE?'Faire analyser mes erreurs par le tuteur':'Envoyer mes erreurs au tuteur'}</button>`:''}<button class="b g" data-act="qquit">Nouvelle série</button></div></div>
 <div class="box soft"><h3>Lecture</h3><p class="small">${r.bad>r.good/2?'Beaucoup de réponses fausses : avec ce barème, une réponse au hasard te coûte des points. Abstiens-toi tant que tu ne peux pas éliminer au moins une option.':r.pass>z.qs.length/3?'Beaucoup d’abstentions : retourne aux flashcards du chapitre pour fixer les définitions, puis refais la série.':'Bon équilibre. Repasse les questions ratées dans quelques jours pour vérifier que c’est acquis.'}</p></div></div>
 <h2 style="margin-top:30px">Correction</h2>
 ${z.qs.map((q,i)=>{const a=z.ans[i],ok=a!==null&&a!==-1&&q.o[a].ok,ci=q.o.findIndex(o=>o.ok);return `<div class="res"><p style="margin:0 0 6px"><b class="${ok?'ok':a===null||a===-1?'':'ko'}">${ok?'Juste':a===null||a===-1?'Sans réponse':'Faux'}</b> · ${i+1}. ${q.src.q}</p>
@@ -409,7 +409,7 @@ function ecritures(ch){
   const st=x=>S.ecr[x.id]?.st;
   let td=0,tc=0;lines.forEach(l=>{const d=num(l.d),k=num(l.k);if(!isNaN(d))td+=d;if(!isNaN(k))tc+=k});
   const canSol=(r.att||0)>=1||hs>=e.h.length;
-  const err=ch.id==='mix'?CH.reduce((o,c)=>{Object.entries(S.err[c.id]||{}).forEach(([k,v])=>o[k]=(o[k]||0)+v);return o},{}):S.err[ch.id]||{};const errN=Object.values(err).reduce((s,v)=>s+v,0);
+  const err=(ch.id==='mix'||ch.id==='tuto')?CH.reduce((o,c)=>{Object.entries(S.err[c.id]||{}).forEach(([k,v])=>o[k]=(o[k]||0)+v);return o},{}):S.err[ch.id]||{};const errN=Object.values(err).reduce((s,v)=>s+v,0);
   return `<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h2 style="margin:0">Écritures à passer</h2><p class="muted small" style="margin:4px 0 0">Saisis le compte (le libellé s’affiche) et le montant. Tu peux taper un calcul : 8000*1,2.</p></div>
 <span class="small muted">${ch.ecr.filter(x=>st(x)==='ok').length} / ${ch.ecr.length} réussies sans aide</span></div>
 <div class="ilist scroll" style="margin-top:14px" role="tablist">${ch.ecr.map((x,j)=>`<button class="${j===i?'cur':''} ${st(x)?'s-'+st(x):''}" data-act="esel" data-i="${j}" title="${esc(x.t)}" aria-label="Écriture ${j+1} : ${esc(x.t)}">${j+1}</button>`).join('')}</div>
@@ -422,7 +422,7 @@ ${lines.map((l,j)=>`<div class="jl"><input id="c-${j}" data-f="c" data-j="${j}" 
 <div class="row" style="margin-top:12px"><button class="b" data-act="echeck">Vérifier</button><button class="b g" data-act="eadd">+ Ligne</button><button class="b g" data-act="ehint" ${hs>=e.h.length?'disabled':''}>Indice ${Math.min(hs+1,e.h.length)} / ${e.h.length}</button><button class="b g" data-act="esol" ${canSol?'':'disabled'}>Voir le corrigé</button><button class="b g" data-act="ereset">Recommencer</button></div>
 ${canSol?'':'<p class="small muted">Le corrigé se débloque après une première vérification ou tous les indices.</p>'}
 ${e.h.slice(0,hs).map((h,j)=>`<div class="hint"><b>Indice ${j+1}.</b> ${h}</div>`).join('')}
-<div id="efb">${EFB[e.id]||''}</div>
+<div id="efb">${EFB[e.id]||''}${EFB[e.id]&&EFB[e.id].includes('fb bad')&&ch.id!=='tuto'?`<div class="row" style="margin-top:10px"><button class="b g" data-act="tecr">${SAMPLE?'Explique-moi mon erreur (tuteur)':'Envoyer cette erreur au tuteur'}</button></div>`:''}</div>
 ${ESOL[e.id]?`<div class="sol"><h4>Corrigé</h4>${J({L:e.L})}<p style="margin:0">${e.x}</p></div>`:''}
 <div class="row" style="margin-top:16px">${i>0?`<button class="b g" data-act="esel" data-i="${i-1}">Précédente</button>`:''}${i<ch.ecr.length-1?`<button class="b g" data-act="esel" data-i="${i+1}">Suivante</button>`:''}</div></div>
 <aside class="box soft"><h3>Ton profil d’erreurs</h3>${errN?Object.keys(ETYPES).filter(k=>err[k]).sort((a,b)=>err[b]-err[a]).map(k=>`<div class="erow" style="grid-template-columns:minmax(0,1fr) 40px"><span class="small">${ETYPES[k]}</span><b>${err[k]}</b><div class="bar" style="grid-column:1/-1"><i style="width:${Math.round(err[k]/errN*100)}%"></i></div></div>`).join('')+`<p class="small muted">${advice(err)}</p>`:'<p class="small muted">Vide pour l’instant. Chaque vérification classe tes erreurs : compte, sens, montant, oubli.</p>'}</aside></div>`;
@@ -500,6 +500,86 @@ ${exF.length?`<h3 style="margin-top:20px">Questions d’exercices à refaire</h3
   if(QZ&&QZ.scope==='err')startTimer();
 }
 
+/* ---------- Tuteur : Claude analyse les erreurs et crée des exercices sur mesure ---------- */
+let SAMPLE=null,TQ={};const TUT={busy:false,err:'',ans:'',ask:'',ch:'ch1',mode:'',focus:null,auto:null};
+try{const u=window.claude&&window.claude.use;if(typeof u==='function')u('sample').then(s=>{SAMPLE=s||null;if(SAMPLE&&/^#(tuteur|ch\d-qcm|ch\d-ecritures|mix)$/.test(location.hash))keepScroll(()=>{})}).catch(()=>{})}catch(e){}
+const txt=h=>{try{return new DOMParser().parseFromString(String(h),'text/html').body.textContent.replace(/\s+/g,' ').trim()}catch(e){return String(h)}};
+function validL(L){if(!Array.isArray(L)||L.length<2||L.length>10)return null;const out=[];let d=0,c=0;
+  for(const l of L){if(!Array.isArray(l)||l.length<3)return null;const a=String(l[0]).trim(),dv=+l[1]||0,cv=+l[2]||0;
+    if(!/^\d{2,7}$/.test(a)||!isFinite(dv)||!isFinite(cv)||dv<0||cv<0||(dv>0)===(cv>0))return null;out.push([a,Math.round(dv*100)/100,Math.round(cv*100)/100]);d+=dv;c+=cv}
+  return Math.abs(d-c)>0.011?null:out}
+function cleanTuto(t){
+  if(!isO(t))return null;const arr=x=>Array.isArray(x)?x:[];const S2=(v,n)=>Str(v).slice(0,n);const chn=v=>Nb(+v,1,4)?Math.round(+v):1;
+  const r={stamp:Nb(t.stamp)?t.stamp:Date.now(),resume:S2(t.resume,2000),notions:[],qcm:[],ecritures:[]};
+  arr(t.notions).slice(0,6).forEach(n=>{if(isO(n))r.notions.push({titre:S2(n.titre,200),diagnostic:S2(n.diagnostic,2000),explication:S2(n.explication,4000),piege:S2(n.piege,1000)})});
+  arr(t.qcm).slice(0,8).forEach(q=>{if(!isO(q))return;const o=arr(q.o).filter(x=>typeof x==='string').slice(0,5).map(x=>x.slice(0,400));if(o.length<2||!Nb(q.a,0,o.length-1)||!Str(q.q))return;r.qcm.push({chapitre:chn(q.chapitre),q:S2(q.q,1500),o,a:Math.round(q.a),e:S2(q.e,1500)})});
+  arr(t.ecritures).slice(0,4).forEach(e=>{if(!isO(e))return;const L=validL(e.L);if(!L||!Str(e.txt))return;r.ecritures.push({chapitre:chn(e.chapitre),t:S2(e.t,160)||'Écriture sur mesure',txt:S2(e.txt,2000),L,h:arr(e.h).filter(x=>typeof x==='string').slice(0,4).map(x=>x.slice(0,500)),x:S2(e.x,2000)})});
+  return r}
+let TUTOCH=null;
+function tutoCh(){const t=S.tuto;if(!t)return {id:'tuto',n:'tuteur',title:'Exercices sur mesure',ecr:[]};
+  if(!TUTOCH||TUTOCH.stamp!==t.stamp){TUTOCH={id:'tuto',n:'tuteur',title:'Exercices sur mesure',stamp:t.stamp,ecr:t.ecritures.map((e,i)=>({id:`tuto-${t.stamp}-${i}`,ch:'ch'+e.chapitre,lvl:2,t:esc(e.t),txt:esc(e.txt),L:e.L,h:e.h.length?e.h.map(esc):['Relis l’énoncé : quel tiers, quelle charge ou quel produit, quelle TVA ?'],x:esc(e.x)}))}}
+  return TUTOCH}
+const CONV=`Conventions du cours (PCG français, à respecter) : ${ACCS.map(([c,l])=>c+' : '+l).join(' | ')}. Règles : ${FORM.map(([a,b])=>a+' : '+b).join(' | ')}. TVA 20 %. Prorata en jours (année 360, mois 30) pour le linéaire.`;
+const ROLE='Tu es le professeur particulier de comptabilité approfondie d’un étudiant de L3 (Magistère Finance, Paris 1) qui passe son examen mardi. Exigeant, pédagogue, bienveillant. Tu expliques la logique économique et comptable plutôt que de faire apprendre par cœur. Français, phrases courtes, sans markdown.';
+const JSONRULES='Réponds UNIQUEMENT par un objet JSON valide, sans aucun texte autour. Dans "L", chaque ligne est [compte PCG en chiffres, débit, crédit] avec une seule valeur non nulle, total des débits = total des crédits, montants arrondis au centime. Les QCM ont 4 options et une seule bonne réponse ("a" = index de 0 à 3). Les énoncés d’écritures donnent tous les montants nécessaires.';
+function errData(){
+  const qs=Object.keys(S.wrong).filter(id=>QBY[id]).slice(0,15).map(id=>{const q=QBY[id];return {chapitre:chOf(q.ch).n,question:txt(q.q),bonne_reponse:txt(q.o[q.a]),explication_du_site:txt(q.e),fois_ratee:S.wrong[id]}});
+  const ec=CH.flatMap(ch=>ch.ecr.filter(e=>['ko','vu','aide'].includes(S.ecr[e.id]?.st)).map(e=>({chapitre:ch.n,enonce:txt(e.txt),ecriture_attendue:e.L.map(l=>`${l[0]} ${l[1]?'débit '+l[1]:'crédit '+l[2]}`).join(' ; '),statut:{ko:'non réussie',vu:'corrigé consulté',aide:'réussie avec indices'}[S.ecr[e.id].st]}))).slice(0,10);
+  const prof={};CH.forEach(ch=>Object.entries(S.err[ch.id]||{}).forEach(([k,v])=>prof[ETYPES[k]]=(prof[ETYPES[k]]||0)+v));
+  const notes=CH.map(ch=>({chapitre:ch.n,titre:ch.title,meilleure_note_qcm:S.qcm[ch.id]?Math.round(S.qcm[ch.id].best*200)/10:'pas fait'}));
+  return {qcm_rates:qs,ecritures_ratees:ec,profil_erreurs_aux_ecritures:prof,notes_qcm:notes};
+}
+function summaryText(){const d=errData();
+  return `Analyse mes erreurs en comptabilité approfondie, explique-moi ce que je n’ai pas compris et fais-moi des exercices ciblés.\n\nQCM ratés :\n${d.qcm_rates.map(q=>`- (ch. ${q.chapitre}) ${q.question} → bonne réponse : ${q.bonne_reponse} (ratée ${q.fois_ratee} fois)`).join('\n')||'aucun'}\n\nÉcritures non réussies :\n${d.ecritures_ratees.map(e=>`- (ch. ${e.chapitre}) ${e.enonce} [${e.statut}]`).join('\n')||'aucune'}\n\nProfil d’erreurs aux écritures : ${Object.entries(d.profil_erreurs_aux_ecritures).map(([k,v])=>k+' '+v).join(', ')||'vide'}\nNotes QCM : ${d.notes_qcm.map(n=>`ch. ${n.chapitre} ${n.meilleure_note_qcm}`).join(', ')}`}
+async function askJSON(prompt){
+  if(typeof SAMPLE.json==='function')return await SAMPLE.json(prompt,{modelTier:'complex'});
+  const r=await SAMPLE(prompt,{modelTier:'complex'});const m=String(r.text).match(/\{[\s\S]*\}/);return JSON.parse(m?m[0]:r.text);
+}
+async function tutorRun(mode){
+  if(!SAMPLE||TUT.busy)return;TUT.busy=true;TUT.err='';TUT.mode=mode;if(location.hash==='#tuteur')keepScroll(()=>{});
+  try{
+    if(mode==='ask'){
+      const ch=chOf(TUT.ch),fiche=ch.fiche.map(f=>f.h+' : '+txt(f.b)).join('\n').slice(0,14000);TUT.ans='';
+      const r=await SAMPLE(`${ROLE}\n${CONV}\n\nFiche du chapitre ${ch.n} (${ch.title}) telle que l’étudiant l’a apprise :\n${fiche}\n\nQuestion de l’étudiant : ${TUT.ask}\n\nRéponds en 250 mots au plus : explique le mécanisme, donne un mini exemple chiffré avec l’écriture si c’est utile, signale le piège classique, puis termine par une courte question pour vérifier qu’il a compris. Si sa question porte sur la correction d’un exercice qu’il n’a pas encore tenté, donne d’abord un indice plutôt que la solution.`,
+        {modelTier:'default',cache:false,onText:({text})=>{TUT.ans=text;const el=document.getElementById('tans');if(el)el.textContent=text}});
+      TUT.ans=r.text;
+    }else{
+      let prompt;
+      if(mode==='ecr'&&TUT.focus){const f=TUT.focus;
+        prompt=`${ROLE}\n${CONV}\n\nL’étudiant vient de rater cette écriture.\nÉnoncé : ${f.enonce}\nSa proposition : ${f.saisie}\nCe que le correcteur automatique a relevé : ${f.retours}\nÉcriture attendue (pour toi seulement : ne la recopie pas et ne la révèle pas) : ${f.attendu}\n\nTâche : identifie précisément son erreur de raisonnement (choix du compte, sens, calcul, TVA, période…), explique le mécanisme sans donner l’écriture corrigée de cet exercice, pose une question qui le guide, puis crée 2 écritures NOUVELLES et proches (autres montants, autre contexte) pour s’entraîner sur ce point, et 2 QCM sur la même notion.\n${JSONRULES}\nFormat : {"resume":"ce qui coince, en 1 ou 2 phrases","notions":[{"titre":"","diagnostic":"","explication":"","piege":"la question qui le guide"}],"qcm":[{"chapitre":1,"q":"","o":["","","",""],"a":0,"e":""}],"ecritures":[{"chapitre":1,"t":"titre court","txt":"énoncé","L":[["607",8000,0],["44566",1600,0],["401",0,9600]],"h":["indice 1","indice 2"],"x":"explication du corrigé"}]}`;
+      }else{
+        prompt=`${ROLE}\n${CONV}\n\nVoici ce que l’étudiant a raté sur son site de révision (JSON) :\n${JSON.stringify(errData())}\n\nTâche : identifie les 2 à 4 notions qu’il ne maîtrise pas et la cause de chaque erreur (mécanisme, choix du compte, sens, calcul, TVA, période). Explique chaque mécanisme simplement avec un mini exemple chiffré. Puis crée des exercices NOUVEAUX, ciblés sur ces notions (jamais les mêmes énoncés) : 4 QCM et 2 écritures à passer au journal.\n${JSONRULES}\nFormat : {"resume":"bilan en 2 phrases","notions":[{"titre":"","diagnostic":"","explication":"","piege":""}],"qcm":[{"chapitre":1,"q":"","o":["","","",""],"a":0,"e":""}],"ecritures":[{"chapitre":1,"t":"titre court","txt":"énoncé","L":[["607",8000,0],["44566",1600,0],["401",0,9600]],"h":["indice 1","indice 2"],"x":"explication du corrigé"}]}`;
+      }
+      const t=cleanTuto({...(await askJSON(prompt)),stamp:Date.now()});
+      if(!t||(!t.notions.length&&!t.qcm.length&&!t.ecritures.length))throw {message:'vide'};
+      Object.keys(S.ecr).filter(k=>k.startsWith('tuto-')).forEach(k=>delete S.ecr[k]);S.tuto=t;TQ={};EI.tuto=0;save();
+    }
+  }catch(e){const c=e&&e.code;TUT.err=c==='not_granted'?'Le tuteur n’a pas été autorisé pour cette page.':c==='rate_limited'?'Trop de demandes d’affilée : réessaie dans une minute.':'Le tuteur n’a pas pu produire une réponse exploitable. Réessaie.';if(c==='not_granted')SAMPLE=null}
+  TUT.busy=false;if(location.hash==='#tuteur')keepScroll(()=>{});
+}
+function tuteur(){
+  const d=errData(),t=S.tuto,nq=d.qcm_rates.length,ne=d.ecritures_ratees.length;
+  if(TUT.auto&&SAMPLE&&!TUT.busy){const m=TUT.auto;TUT.auto=null;setTimeout(()=>tutorRun(m),0)}
+  const busy=TUT.busy?`<p class="small" role="status"><b>Le tuteur réfléchit…</b> L’analyse et la création des exercices prennent jusqu’à une minute.</p>`:'';
+  app.innerHTML=`<section class="chead band"><div class="wrap"><h1>Tuteur</h1><p class="lead">Claude lit ce que tu as raté sur le site, identifie ce que tu n’as pas compris, te l’explique et te crée des exercices sur mesure, corrigés ici même.</p></div></section>
+<section class="wrap band">${!SAMPLE?`<div class="box" style="max-width:820px"><h2>Le tuteur intégré n’est pas disponible ici</h2><p>Il fonctionne dans la version Claude du site. Sur cette version, copie le résumé de tes erreurs et colle-le dans ta conversation avec Claude : il t’expliquera et te fera des exercices ciblés.</p><div class="row"><button class="b" data-act="tcopy">Copier le résumé de mes erreurs</button><span id="tcmsg" class="small" role="status"></span></div><textarea id="tctext" style="margin-top:12px" readonly aria-label="Résumé des erreurs">${esc(summaryText())}</textarea></div>`:`
+<div class="grid2" style="align-items:start">
+<div class="box"><h2>Diagnostic de mes erreurs</h2><p>${nq} question${nq>1?'s':''} de QCM et ${ne} écriture${ne>1?'s':''} à retravailler.</p>
+<div class="row"><button class="b" data-act="tdiag" ${TUT.busy||(!nq&&!ne)?'disabled':''}>Analyser mes erreurs</button></div>${!nq&&!ne?'<p class="small muted">Fais d’abord un QCM ou des écritures : le tuteur travaille sur tes erreurs réelles.</p>':''}
+${TUT.mode!=='ask'?busy:''}${TUT.err&&TUT.mode!=='ask'?`<p class="small ko">${esc(TUT.err)}</p>`:''}</div>
+<div class="box"><h2>Pose ta question</h2><div class="row">${CH.map(c=>`<button class="chip ${TUT.ch===c.id?'on':''}" data-act="tch" data-v="${c.id}">Ch. ${c.n}</button>`).join('')}</div>
+<textarea id="task" style="margin-top:10px" placeholder="Ex. : pourquoi la TVA se calcule sur le net financier ? Je ne comprends pas le 109." aria-label="Ta question au tuteur">${esc(TUT.ask)}</textarea>
+<div class="row" style="margin-top:8px"><button class="b" data-act="task" ${TUT.busy?'disabled':''}>Demander</button></div>
+${TUT.mode==='ask'?busy:''}${TUT.err&&TUT.mode==='ask'?`<p class="small ko">${esc(TUT.err)}</p>`:''}
+<div id="tans" class="tans">${esc(TUT.ans)}</div></div></div>`}
+${t?`<div style="margin-top:34px"><h2>${TUT.focus&&TUT.mode==='ecr'?'Ce qui coince dans ton écriture':'Ton diagnostic'}</h2><p style="font-size:18px;max-width:860px">${esc(t.resume)}</p>
+<div class="grid2">${t.notions.map(n=>`<div class="box"><h3>${esc(n.titre)}</h3><p><b>Diagnostic.</b> ${esc(n.diagnostic)}</p><p><b>Le mécanisme.</b> ${esc(n.explication)}</p>${n.piege?`<p class="note" style="margin-bottom:0">${esc(n.piege)}</p>`:''}</div>`).join('')}</div>
+${t.qcm.length?`<h2 style="margin-top:30px">QCM sur mesure</h2>${t.qcm.map((q,i)=>{const a=TQ[i];return `<div class="res"><p class="qtext" style="font-size:18px">${i+1}. ${esc(q.q)}</p>${q.o.map((o,j)=>{let c='opt';if(a!=null){if(j===q.a)c+=' good';else if(a===j)c+=' bad'}return `<button class="${c}" data-act="tqpick" data-i="${i}" data-j="${j}" ${a!=null?'disabled':''}><span class="l">${'ABCDE'[j]}</span><span>${esc(o)}</span></button>`}).join('')}${a!=null?`<div class="fb ${a===q.a?'good':'bad'}"><b>${a===q.a?'Juste.':'Faux.'}</b> ${esc(q.e)}</div>`:''}</div>`}).join('')}`:''}
+${t.ecritures.length?`<h2 style="margin-top:30px">Écritures sur mesure</h2>${ecritures(tutoCh())}`:''}
+<p class="small muted" style="margin-top:20px">Exercices générés par Claude à partir de tes erreurs : le site vérifie l’équilibre de chaque écriture, mais signale-moi tout doute sur une solution.</p></div>`:''}
+</section>`;
+}
+
 /* ---------- Routage ---------- */
 let ROUTE='';
 function render(){
@@ -510,6 +590,7 @@ function render(){
   else if(h==='plan')plan();
   else if(h==='express')express();
   else if(h==='mix')mix();
+  else if(h==='tuteur')tuteur();
   else if(h==='revision')revision();
   else if(h==='erreurs')errors();
   else if(AN.some(a=>a.id===h))annale(h);
@@ -533,7 +614,7 @@ function go(){
 addEventListener('hashchange',go);
 
 /* ---------- Actions ---------- */
-const curCh=()=>{if(location.hash==='#mix')return mixCh();const m=(location.hash||'').match(/^#(ch[1-4])/);return m?chOf(m[1]):null};
+const curCh=()=>{if(location.hash==='#mix')return mixCh();if(location.hash==='#tuteur')return tutoCh();const m=(location.hash||'').match(/^#(ch[1-4])/);return m?chOf(m[1]):null};
 const keepScroll=fn=>{const y=window.scrollY;fn();render();window.scrollTo(0,y)};
 app.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-act]');if(!t||t.disabled)return;
@@ -583,6 +664,15 @@ app.addEventListener('click',ev=>{
     case 'tcheck':S.plan=S.plan||{};S.plan[t.dataset.id]=t.checked;if(t.checked&&S.tm?.id===t.dataset.id){tPause();S.tm=null}save();paintBar();keepScroll(()=>{});break;
     case 'dnow':{const d=new Date();S.start=S.start||{};S.start[t.dataset.day]=`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;save();keepScroll(()=>{});break}
     case 'mixnew':MIX=null;render();break;
+    case 'tdiag':TUT.focus=null;tutorRun('diag');break;
+    case 'tgodiag':TUT.focus=null;TUT.auto='diag';location.hash='#tuteur';break;
+    case 'tecr':{const e=ch.ecr[EI[ch.id]||0];const ls=draft(e).filter(l=>l.c||l.d||l.k);
+      TUT.focus={enonce:txt(e.txt),saisie:ls.map(l=>`${l.c||'?'} ${l.d?'débit '+l.d:'crédit '+l.k}`).join(' ; ')||'vide',retours:txt(EFB[e.id]||''),attendu:e.L.map(l=>`${l[0]} ${l[1]?'débit '+l[1]:'crédit '+l[2]}`).join(' ; ')};
+      TUT.auto='ecr';location.hash='#tuteur';break}
+    case 'tch':TUT.ch=v;TUT.ask=document.getElementById('task')?.value||TUT.ask;keepScroll(()=>{});break;
+    case 'task':{TUT.ask=(document.getElementById('task')?.value||'').trim().slice(0,1500);if(!TUT.ask)break;tutorRun('ask');break}
+    case 'tqpick':TQ[i]=+t.dataset.j;keepScroll(()=>{});break;
+    case 'tcopy':{const ta=document.getElementById('tctext'),m=document.getElementById('tcmsg');const fb=()=>{ta.select();m.textContent='Sélectionné : copie-le à la main.'};try{navigator.clipboard.writeText(ta.value).then(()=>{m.textContent='Copié. Colle-le dans ta conversation avec Claude.'},fb)}catch(e){fb()}break}
     case 'xpcopy':{const code=enc(JSON.stringify(S)),msg=document.getElementById('xpmsg'),ta=document.getElementById('xpin');
       const fb=()=>{ta.value=code;ta.select();msg.textContent='Copie automatique impossible : le code est sélectionné, copie-le à la main.'};
       try{navigator.clipboard.writeText(code).then(()=>{msg.textContent='Code copié. Colle-le sur ton autre appareil.'},fb)}catch(e){fb()}break}
@@ -666,6 +756,7 @@ function clean(d){
   for(const [k,v] of ent(d.start))if(days.has(k)&&typeof v==='string'&&/^\d{2}:\d{2}$/.test(v))o.start[k]=v;
   if(typeof d.examAt==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(d.examAt))o.examAt=d.examAt;
   if(Nb(d.mixok,0,1e5))o.mixok=Math.round(d.mixok);
+  if(isO(d.tuto)){const tt=cleanTuto(d.tuto);if(tt)o.tuto=tt}
   if(isO(d.tm)&&TBY[d.tm.id]&&(d.tm.run===null||Nb(d.tm.run,0)))o.tm={id:d.tm.id,run:d.tm.run};
   return o;
 }

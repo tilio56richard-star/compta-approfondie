@@ -13,6 +13,7 @@ Site de révision de comptabilité approfondie, chapitres 1 à 4 (L3, Magistère
 - **Écritures à passer au journal**, corrigées automatiquement : le site dit si l'erreur vient du compte, du sens débit/crédit ou du montant, avec des indices progressifs.
 - **Exercices et sujets type CC** avec corrigés, dont l'annale du CC1 2026 et un sujet blanc sur les chapitres 3 et 4, notés sur 20.
 - **Fiche express** et **Mes erreurs** pour la dernière ligne droite.
+- **Tuteur** : dans la version Claude du site, Claude analyse les erreurs, explique la notion et crée des QCM et des écritures sur mesure, corrigés par le site. Ici, l'onglet prépare un résumé des erreurs à coller dans une conversation avec Claude (aucune clé d'API n'est stockée dans le dépôt).
 
 | Chapitre | Thème |
 |---|---|
