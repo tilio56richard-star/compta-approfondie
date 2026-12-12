@@ -41,4 +41,6 @@ Chaque visiteur a sa propre progression, enregistrée dans son navigateur : rien
 - `app.js` : l'application (planning dans la constante `PLAN`).
 - `lib.js` : le dictionnaire des comptes et les fonctions de mise en forme.
 
+Après une modification d'un fichier `.js`, change son paramètre `?v=` dans `index.html` (empreinte du fichier) pour que les navigateurs chargent la nouvelle version.
+
 Ajouter une carte ou une question ne touche pas à la progression des utilisateurs ; en retirer une décale les identifiants des suivantes dans le même chapitre.
